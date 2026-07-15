@@ -305,13 +305,8 @@ async def main():
     async with async_playwright() as p:
         browser = await p.chromium.launch(
             headless=True, 
-            channel="chrome", 
-            args=[
-                "--disable-blink-features=AutomationControlled",
-                "--disable-gpu",
-                "--no-sandbox",
-                "--window-size=1920,1080"]
-            )
+            channel="chrome"
+        )
         
         storage_state = await obtener_estado_sesion(browser, user_input, pass_input)
 
