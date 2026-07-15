@@ -176,7 +176,7 @@ async def validar_informe_sugo(folio_sugo, count, total, page, descarga=False):
         try:
             filtro_url = lambda p: URL_REPOSITORIO_SUGO in p.url or URL_REPOSITORIO_WIZARD in p.url
             async with page.context.expect_page(predicate=filtro_url, timeout=5_000) as popup_info:
-                await page.evaluate("lanzarIMAXAcu();")
+                await page.evaluate("lanzarIMAXDocu();")
 
             page_repositorio = await popup_info.value
             await page_repositorio.wait_for_load_state("domcontentloaded")
