@@ -28,7 +28,7 @@ jobs:
     - name: Compilar Script con PyInstaller (Imágenes y Playwright)
       run: |
         # Compila el ejecutable (se guardará en la carpeta dist/)
-        pyinstaller --onefile --noconsole --collect-all playwright main.py
+        pyinstaller --onefile --console --collect-all playwright main.py
 
     - name: Preparar carpeta de entrega para el usuario
       run: |
