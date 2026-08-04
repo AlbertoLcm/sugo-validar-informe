@@ -174,16 +174,36 @@ async def validar_informe_sugo(folio_sugo, count, total, page, descarga=False):
         await checkbox_folio.click()
 
         try:
-            filtro_url = lambda p: URL_REPOSITORIO_SUGO in p.url or URL_REPOSITORIO_WIZARD in p.url
-            async with page.context.expect_page(predicate=filtro_url, timeout=5_000) as popup_info:
-                await page.evaluate("lanzarIMAXDocu();")
+            await page.evaluate("lanzarIMAXDocu();")
 
-            page_repositorio = await popup_info.value
+            page_repositorio = None
+            intentos = 0
+            max_intentos = 40
+
+            while intentos < max_intentos:
+                for p in page.context.pages:
+                    if not p.is_closed():
+                        if p != page and not p.is_closed():
+                            if URL_REPOSITORIO_SUGO in p.url or URL_REPOSITORIO_WIZARD in p.url:
+                                page_repositorio = p
+                                break
+                
+                if page_repositorio:
+                    break
+                    
+                await asyncio.sleep(0.5)
+                intentos += 1
+
+            if not page_repositorio:
+                log_print("  └─ [ERROR]  : No se abrió el repositorio. Verifica conexión/VPN.")
+                resultado_extraccion["Mensaje"] = "No se abrió el repositorio."
+                return resultado_extraccion
+
             await page_repositorio.wait_for_load_state("domcontentloaded")
             
         except Exception as e:
             log_print("  └─ [ERROR]  : No se abrió el repositorio. Verifica conexión/VPN.")
-            resultado_extraccion["Mensaje"] = "No se abrió el repositorio."
+            resultado_extraccion["Mensaje"] = "Ocurrio un error inesperado al abrir el repositorio."
             return resultado_extraccion
         
         url_current = page_repositorio.url
